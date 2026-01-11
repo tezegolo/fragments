@@ -1,6 +1,6 @@
 {
   "name": "fragments",
-  "private":"true",
+  "private": "true",
   "version": "0.0.1",
   "description": "This is my ccp class repo related to the backend of my fragments service.",
   "scripts": {
@@ -11,5 +11,8 @@
     "url": "git+https://github.com/tezegolo/fragments.git"
   },
   "author": "Tony Ezegolo",
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "prettier": "3.7.4"
+  }
 }
