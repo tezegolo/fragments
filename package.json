@@ -1,0 +1,15 @@
+{
+  "name": "fragments",
+  "private":"true",
+  "version": "0.0.1",
+  "description": "This is my ccp class repo related to the backend of my fragments service.",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tezegolo/fragments.git"
+  },
+  "author": "Tony Ezegolo",
+  "license": "UNLICENSED"
+}
