@@ -3,6 +3,7 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const compression = require('compression');
 
 // author and version from our package.json file
 // TODO: make sure you have updated your name in the `author` section
@@ -28,22 +29,9 @@ app.use(cors());
 
 // Define a simple health check route. If the server is running
 // we'll respond with a 200 OK.  If not, the server isn't healthy.
-app.get('/', (req, res) => {
-  // Clients shouldn't cache this response (always request it fresh)
-  // See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching#controlling_caching
-  res.setHeader('Cache-Control', 'no-cache');
 
-  // Send a 200 'OK' response with info about our repo
-  res.status(200).json({
-    status: 'ok',
-    description: 'fragments service running normally',
-    author,
-    // TODO: change this to use your GitHub username!
-    githubUrl: 'https://github.com/tezegolo/fragments',
-    version,
-    timestamp: new Date().toISOString(),
-  });
-});
+// Define our routes
+app.use('/', require('./routes'));
 
 // Add 404 middleware to handle any requests for resources that can't be found
 app.use((req, res) => {
@@ -78,5 +66,17 @@ app.use((err, req, res, next) => {
   });
 });
 
+// modifications to src/app.js
+const passport = require('passport');
+const authenticate = require('./auth');
+// Use gzip/deflate compression middleware
+app.use(compression());
+
+// Set up our passport authentication middleware
+passport.use(authenticate.strategy());
+app.use(passport.initialize());
+
+// Define our routes
+app.use('/', require('./routes'));
 // Export our `app` so we can access it in server.js
 module.exports = app; 
