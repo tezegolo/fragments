@@ -1,5 +1,4 @@
 // src/routes/api/index.js
-const { authenticate } = require('../../auth');
 /**
  * The main entry-point for the v1 version of the fragments API.
  */
