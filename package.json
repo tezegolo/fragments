@@ -4,11 +4,13 @@
   "version": "0.0.1",
   "description": "This is my ccp class repo related to the backend of my fragments service.",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "lint": "eslint \"./src/**/*.js\"",
+    "test:watch": "jest -c jest.config.js --runInBand --watch --",
+    "test": "jest -c jest.config.js --runInBand --",
+    "coverage": "jest -c jest.config.js --runInBand --coverage",
+    "lint": "eslint \"./src/**/*.js\" \"tests/**/*.js\"",
     "start": "node src/index.js",
-    "dev": "node --env-file=.env.debug --watch ./src/index.js",
-    "debug": "node --env-file=.env.debug --inspect=0.0.0.0:9229 --watch ./src/index.js"
+    "dev": "FRAGMENTS_LOG_LEVEL=debug nodemon ./src/index.js --watch src",
+    "debug": "FRAGMENTS_LOG_LEVEL=debug nodemon --inspect=0.0.0.0:9229 ./src/index.js --watch src"
   },
   "repository": {
     "type": "git",
@@ -20,7 +22,9 @@
     "@eslint/js": "^9.39.2",
     "eslint": "^9.39.2",
     "globals": "^17.0.0",
-    "prettier": "3.7.4"
+    "jest": "^30.2.0",
+    "prettier": "3.7.4",
+    "supertest": "^7.2.2"
   },
   "dependencies": {
     "aws-jwt-verify": "^5.1.1",
@@ -29,6 +33,8 @@
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
     "helmet": "^8.1.0",
+    "http-auth": "^4.2.1",
+    "http-auth-passport": "^1.0.7",
     "passport": "^0.7.0",
     "passport-http-bearer": "^1.0.1",
     "pino": "^10.1.1",

@@ -4,6 +4,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const compression = require('compression');
+const passport = require('passport');
 
 
 const logger = require('./logger');
@@ -28,6 +29,8 @@ app.use(compression());
 
 // Define a simple health check route. If the server is running
 // we'll respond with a 200 OK.  If not, the server isn't healthy.
+
+app.use(passport.initialize());
 
 // Define our routes
 app.use('/', require('./routes'));
