@@ -1,0 +1,139 @@
+//src/model/fragment.js
+
+const { randomUUID } = require('crypto');
+const contentType = require('content-type');
+
+const {
+  readFragment,
+  writeFragment,
+  readFragmentData,
+  writeFragmentData,
+  listFragments,
+  deleteFragment,
+} = require('./data');
+
+const SUPPORTED_TYPES = new Set(['text/plain']);
+
+class Fragment {
+  constructor({ id, ownerId, created, updated, type, size }) {
+    if (!ownerId) throw new Error('ownerId is required');
+    if (!type) throw new Error('type is required');
+
+    try {
+      contentType.parse(type);
+    } catch {
+      throw new Error('invalid type');
+    }
+
+    if (!Fragment.isSupportedType(type)) {
+      throw new Error('invalid type');
+    }
+
+    if (size === undefined) {
+      size = 0;
+    } else {
+      if (typeof size !== 'number' || Number.isNaN(size)) {
+        throw new Error('size must be a number');
+      }
+      if (size < 0) {
+        throw new Error('size cannot be negative');
+      }
+    }
+
+    const now = new Date().toISOString();
+
+    this.id = id || randomUUID();
+    this.ownerId = ownerId;
+    this.type = type; 
+    this.size = size;
+
+    this.created = created || now;
+    this.updated = updated || this.created;
+  }
+
+  static async byUser(ownerId, expand = false) {
+    const results = await listFragments(ownerId, expand);
+
+    if (!expand) {
+      return results || [];
+    }
+
+    return (results || []).map((f) => {
+      const obj = typeof f === 'string' ? JSON.parse(f) : f;
+      return new Fragment(obj);
+    });
+  }
+
+  static async byId(ownerId, id) {
+    const fragment = await readFragment(ownerId, id);
+    if (!fragment) {
+      throw new Error('fragment not found');
+    }
+    return new Fragment(fragment);
+  }
+
+  static delete(ownerId, id) {
+    return deleteFragment(ownerId, id);
+  }
+
+  _bumpUpdated() {
+    const prev = Date.parse(this.updated);
+    const now = Date.now();
+    const nextMs = now <= prev ? prev + 1 : now;
+    this.updated = new Date(nextMs).toISOString();
+  }
+
+  save() {
+    this._bumpUpdated();
+
+    return writeFragment({
+      id: this.id,
+      ownerId: this.ownerId,
+      created: this.created,
+      updated: this.updated,
+      type: this.type,
+      size: this.size,
+    });
+  }
+
+  getData() {
+    return readFragmentData(this.ownerId, this.id);
+  }
+
+  async setData(data) {
+    if (!Buffer.isBuffer(data)) {
+      throw new Error('data must be a Buffer');
+    }
+
+    await writeFragmentData(this.ownerId, this.id, data);
+
+    this.size = Buffer.byteLength(data);
+    this._bumpUpdated();
+
+    await this.save();
+  }
+
+  get mimeType() {
+    const { type } = contentType.parse(this.type);
+    return type;
+  }
+
+  get isText() {
+    return this.mimeType.startsWith('text/');
+  }
+
+  get formats() {
+    return [this.mimeType];
+  }
+
+  static isSupportedType(value) {
+    try {
+      const { type } = contentType.parse(value);
+      return SUPPORTED_TYPES.has(type);
+    } catch {
+      return false;
+    }
+  }
+}
+
+module.exports.Fragment = Fragment;

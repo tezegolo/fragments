@@ -1,35 +1,22 @@
 // src/auth/index.js
+const passport = require('passport');
+const isCognito = !!(process.env.AWS_COGNITO_POOL_ID && process.env.AWS_COGNITO_CLIENT_ID);
+const isBasicAuth = !!process.env.HTPASSWD_FILE;
 
-console.log('AUTH ENV CHECK', {
-  NODE_ENV: process.env.NODE_ENV,
-  HTPASSWD_FILE: process.env.HTPASSWD_FILE,
-  AWS_POOL: process.env.AWS_COGNITO_POOL_ID,
-  AWS_CLIENT: process.env.AWS_COGNITO_CLIENT_ID
-});
+let auth;
 
-// Make sure our env isn't configured for both AWS Cognito and HTTP Basic Auth.
-// We can only do one or the other.  If your .env file contains all 3 of these
-// variables, something is wrong.  It should have AWS_COGNITO_POOL_ID and
-// AWS_COGNITO_CLIENT_ID together OR HTPASSWD_FILE on its own.
-if (
-  process.env.AWS_COGNITO_POOL_ID &&
-  process.env.AWS_COGNITO_CLIENT_ID &&
-  process.env.HTPASSWD_FILE
-) {
-  throw new Error(
-    'env contains configuration for both AWS Cognito and HTTP Basic Auth. Only one is allowed.'
-  );
+if (isCognito && isBasicAuth) {
+  throw new Error('Conflicting auth vars: Cannot use both Cognito and Basic Auth');
 }
 
-// Prefer Amazon Cognito (production)
-if (process.env.AWS_COGNITO_POOL_ID && process.env.AWS_COGNITO_CLIENT_ID) {
-  module.exports = require('./cognito');
+if (isCognito) {
+  auth = require('./cognito');
+  passport.use('bearer', auth.strategy());
+} else if (isBasicAuth) {
+  auth = require('./basic-auth');
+  passport.use('http', auth.strategy());
+} else {
+  throw new Error('Missing environment variables: no authorization configuration found');
 }
-// Also allow for an .htpasswd file to be used, but not in production
-else if (process.env.HTPASSWD_FILE && process.env.NODE_ENV !== 'production') {
-  module.exports = require('./basic-auth');
-}
-// In all other cases, we need to stop now and fix our config
-else {
-  throw new Error('missing env vars: no authorization configuration found');
-}
+
+module.exports = auth;

@@ -1,6 +1,5 @@
 // src/logger.js
 
-// Use `info` as our standard log level if not specified
 const options = { level: process.env.FRAGMENTS_LOG_LEVEL || 'info' };
 
 // If we're doing `debug` logging, make the logs easier to read
@@ -14,6 +13,4 @@ if (options.level === 'debug') {
   };
 }
 
-// Create and export a Pino Logger instance:
-// https://getpino.io/#/docs/api?id=logger
 module.exports = require('pino')(options);

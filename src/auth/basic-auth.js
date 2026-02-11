@@ -1,17 +1,9 @@
 // src/auth/basic-auth.js
 
-// Configure HTTP Basic Auth strategy for Passport, see:
-// https://github.com/http-auth/http-auth-passport
-
 const auth = require('http-auth');
-const passport = require('passport');
 const authPassport = require('http-auth-passport');
 const logger = require('../logger');
-
-
-console.log('CWD:', process.cwd());
-console.log('HTPASSWD_FILE:', process.env.HTPASSWD_FILE);
-
+const authorize = require('./auth-middleware');
 
 // We expect HTPASSWD_FILE to be defined.
 if (!process.env.HTPASSWD_FILE) {
@@ -30,4 +22,4 @@ module.exports.strategy = () =>
     })
   );
 
-module.exports.authenticate = () => passport.authenticate('http', { session: false });
+module.exports.authenticate = () => authorize('http');

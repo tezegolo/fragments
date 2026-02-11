@@ -1,13 +1,24 @@
 // src/routes/api/get.js
-const { createSuccessResponse } = require('../../response');
+const { createSuccessResponse, createErrorResponse } = require('../../response');
+const {Fragment} = require('../../model/fragment');
+const logger = require('../../logger');
 
-/**
- * Get a list of fragments for the current user
- */
-module.exports = (req, res) => {
-  // TODO: this is just a placeholder. To get something working, return an empty array...
-  res.status(200).json(
-    createSuccessResponse({
-      fragments: [],
-    }));
+module.exports = async (req, res) => {
+  try {
+    const ownerId = req.user.sub;
+
+    logger.info({ ownerId }, 'GET fragments ownerId');
+
+    const fragments = await Fragment.byUser(
+      ownerId,
+      req.query.expand === '1'
+    );
+
+    res.status(200).json(createSuccessResponse({ fragments }));
+  } catch (err) {
+    logger.error({ err }, 'Error in GET /fragments');
+    res.status(500).json(
+      createErrorResponse(500, 'Could not retrieve fragments')
+    );
+  }
 };
