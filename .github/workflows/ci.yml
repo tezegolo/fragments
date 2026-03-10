@@ -53,3 +53,11 @@ jobs:
 
       - name: Install node dependencies and run Tests
         run: npm install-ci-test
+
+  docker-hub:
+      name: Build and Push to Docker Hub
+      # Don't bother running this job unless the other three all pass
+      needs: [lint, dockerfile-lint, unit-tests]
+      runs-on: ubuntu-latest
+      steps:
+
