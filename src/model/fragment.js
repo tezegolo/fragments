@@ -12,7 +12,12 @@ const {
   deleteFragment,
 } = require('./data');
 
-const SUPPORTED_TYPES = new Set(['text/plain']);
+const SUPPORTED_TYPES = new Set([
+  'text/plain',
+  'text/markdown',
+  'text/html',
+  'application/json',
+]);
 
 class Fragment {
   constructor({ id, ownerId, created, updated, type, size }) {
@@ -123,7 +128,21 @@ class Fragment {
   }
 
   get formats() {
-    return [this.mimeType];
+    const type = this.mimeType;
+
+    if (type === 'text/markdown') {
+      return ['text/markdown', 'text/html', 'text/plain'];
+    }
+    
+    if (type === 'application/json') {
+      return ['application/json', 'text/plain'];
+    }
+
+    if (type === 'text/html') {
+      return ['text/html', 'text/plain'];
+    }
+
+    return ['text/plain'];
   }
 
   static isSupportedType(value) {

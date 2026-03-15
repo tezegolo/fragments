@@ -28,6 +28,13 @@ app.use(passport.initialize());
 const isCognito = !!(process.env.AWS_COGNITO_POOL_ID && process.env.AWS_COGNITO_CLIENT_ID);
 passport.use(isCognito ? 'bearer' : 'http', auth.strategy());
 
+app.use(express.raw({ type: 'text/plain' }));
+app.use(express.raw({ type: 'text/markdown' }));
+app.use(express.raw({ type: 'text/html' }));
+
+// Support parsing JSON bodies
+app.use(express.json());
+
 app.use('/', require('./routes'));
 
 app.use((req, res) => {
