@@ -37,7 +37,7 @@ router.post('/fragments', rawBody(), async (req, res) => {
       .json(createErrorResponse(415, 'unsupported media type'));
   }
 
-  const ownerId = req.user?.ownerId || req.user?.id || req.user;
+  const ownerId = req.user?.sub || req.user?.id || req.user;
 
   try {
     logger.debug(
@@ -93,23 +93,36 @@ router.post('/fragments', rawBody(), async (req, res) => {
   }
 });
 
-router.get('/fragments/:id',async (req, res) => {
-  const ownerId = req.user?.ownerId || req.user?.id || req.user;
+router.get('/fragments/:id', async (req, res) => {
+  const ownerId = req.user?.sub || req.user?.id || req.user;
   const fullId = req.params.id || '';
-  const ext = path.extname(fullId); 
-  const id = ext ? fullId.slice(0, -ext.length) : fullId;
+  const { name: id, ext } = path.parse(fullId);
 
   try {
     const fragment = await Fragment.byId(ownerId, id);
-    if (ext && ext.toLowerCase() !== '.txt') {
-      logger.warn({ id: fragment.id, ext }, 'Unsupported conversion extension');
-      return res.status(415).json(createErrorResponse(415, 'unsupported conversion'));
+    let data = await fragment.getData();
+    let contentType = fragment.type;
+
+    if (ext) {
+      const extensionMap = {
+        '.html': 'text/html',
+        '.txt': 'text/plain',
+        '.md': 'text/markdown',
+      };
+
+      const targetType = extensionMap[ext.toLowerCase()];
+
+      if (!targetType || !fragment.formats.includes(targetType)) {
+        logger.warn({ id, ext }, 'Unsupported conversion requested');
+        return res.status(415).json(createErrorResponse(415, 'unsupported conversion'));
+      }
+
+      data = await fragment.convertTo(ext);
+      contentType = targetType;
     }
 
-    const data = await fragment.getData();
-
-    res.setHeader('Content-Type', fragment.type);
-    logger.info({ id: fragment.id, ownerId }, 'Fragment data returned');
+    res.setHeader('Content-Type', contentType);
+    logger.info({ id, ownerId, contentType }, 'Returning fragment data');
     return res.status(200).send(data);
   } catch (err) {
     logger.warn({ err, ownerId, id: fullId }, 'Fragment not found');

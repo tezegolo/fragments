@@ -2,6 +2,8 @@
 
 const { randomUUID } = require('crypto');
 const contentType = require('content-type');
+const md = require('markdown-it')();
+
 
 const {
   readFragment,
@@ -20,6 +22,22 @@ const SUPPORTED_TYPES = new Set([
 ]);
 
 class Fragment {
+
+  async convertTo(extension) {
+    const data = await this.getData();
+    const text = data.toString('utf-8');
+
+    if (extension === '.html' && this.mimeType === 'text/markdown') {
+      return Buffer.from(md.render(text));
+    }
+
+    if (extension === '.txt') {
+      return Buffer.from(text);
+    }
+
+    return data;
+  }
+
   constructor({ id, ownerId, created, updated, type, size }) {
     if (!ownerId) throw new Error('ownerId is required');
     if (!type) throw new Error('type is required');
