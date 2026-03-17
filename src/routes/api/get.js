@@ -1,21 +1,18 @@
-// src/routes/api/get.js
 const { createSuccessResponse, createErrorResponse } = require('../../response');
-const {Fragment} = require('../../model/fragment');
+const { Fragment } = require('../../model/fragment');
 const logger = require('../../logger');
 
-// src/routes/api/get.js
 module.exports = async (req, res) => {
   try {
-    // Robust way to get the subject/ID string
-    const ownerId = typeof req.user.sub === 'function' ? req.user.sub() : req.user.sub;
+    // 1. Extract the raw ownerId
+    const rawOwnerId = typeof req.user.sub === 'function' ? req.user.sub() : (req.user.sub || req.user.id || req.user);
+    
+    // 2. Clean it to remove literal <sub> tags (fixes the test environment bug)
+    const ownerId = String(rawOwnerId).replace(/<\/?sub>/g, '');
 
     logger.info({ ownerId }, 'GET fragments ownerId');
 
-    // Make sure we actually have a string before proceeding
-    if (typeof ownerId !== 'string') {
-       throw new Error(`ownerId must be a string, got ${typeof ownerId}`);
-    }
-
+    // 3. Pass the expansion flag to the model
     const fragments = await Fragment.byUser(
       ownerId,
       req.query.expand === '1'

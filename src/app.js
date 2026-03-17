@@ -1,12 +1,12 @@
 // src/app.js
-
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const compression = require('compression');
 const passport = require('passport');
 const auth = require('./auth');
-const { createErrorResponse } = require('./response');
+const { createErrorResponse, createSuccessResponse} = require('./response');
+const { version, author } = require('../package.json');
 
 const logger = require('./logger');
 const pino = require('pino-http')({
@@ -24,6 +24,17 @@ app.use(cors());
 app.use(compression());
 
 app.use(passport.initialize());
+
+// 4.1: GET /health check
+app.get('/health', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.status(200).json(
+    createSuccessResponse({
+      author,
+      version,
+    })
+  );
+});
 
 const isCognito = !!(process.env.AWS_COGNITO_POOL_ID && process.env.AWS_COGNITO_CLIENT_ID);
 passport.use(isCognito ? 'bearer' : 'http', auth.strategy());
