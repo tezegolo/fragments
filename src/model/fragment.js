@@ -42,13 +42,18 @@ class Fragment {
     if (!ownerId) throw new Error('ownerId is required');
     if (!type) throw new Error('type is required');
 
+    const parsed = contentType.parse(type);
+
+/*     if (!Fragment.isSupportedType(parsed.type)) {
+      throw new Error('invalid type');
+    }
     try {
       contentType.parse(type);
     } catch {
       throw new Error('invalid type');
-    }
+    } */
 
-    if (!Fragment.isSupportedType(type)) {
+    if (!Fragment.isSupportedType(parsed.type)) {
       throw new Error('invalid type');
     }
 

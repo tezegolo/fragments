@@ -3,8 +3,11 @@ const app = require('../../src/app');
 
 describe('POST /v1/fragments integration', () => {
   // Update these to match the working credentials from your other tests
-  const email = 'test-user1@fragments-testing.com';
-  const password = 'test-password1';
+  /* const email = 'test-user1@fragments-testing.com';
+  const password = 'test-password1';*/
+
+  const email = 'user1@email.com';
+  const password = 'password1';
   const authHeader = `Basic ${Buffer.from(`${email}:${password}`).toString('base64')}`;
 
   test('POST /v1/fragments with plain text should succeed', async () => {

@@ -25,6 +25,8 @@ app.use(compression());
 
 app.use(passport.initialize());
 
+app.use('/', require('./routes'));
+
 // 4.1: GET /health check
 app.get('/health', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
@@ -39,14 +41,12 @@ app.get('/health', (req, res) => {
 const isCognito = !!(process.env.AWS_COGNITO_POOL_ID && process.env.AWS_COGNITO_CLIENT_ID);
 passport.use(isCognito ? 'bearer' : 'http', auth.strategy());
 
-app.use(express.raw({ type: 'text/plain' }));
-app.use(express.raw({ type: 'text/markdown' }));
-app.use(express.raw({ type: 'text/html' }));
+//app.use(express.raw({ type: 'text/plain' }));
+//app.use(express.raw({ type: 'text/markdown' }));
+//app.use(express.raw({ type: 'text/html' }));
 
 // Support parsing JSON bodies
-app.use(express.json());
-
-app.use('/', require('./routes'));
+//app.use(express.json());
 
 app.use((req, res) => {
   res.status(404).json({

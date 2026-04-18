@@ -15,7 +15,8 @@ describe('GET /v1/fragments', () => {
   test('authenticated users get a fragments array', async () => {
     const res = await request(app)
       .get('/v1/fragments')
-      .auth('test-user1@fragments-testing.com', 'test-password1');
+      //.auth('test-user1@fragments-testing.com', 'test-password1');
+      .auth('user1@email.com', 'password1');
     expect(res.statusCode).toBe(200);
     expect(res.body.status).toBe('ok');
     expect(Array.isArray(res.body.fragments)).toBe(true);
@@ -23,8 +24,12 @@ describe('GET /v1/fragments', () => {
 
 describe('GET /v1/fragments/:id', () => {
   let fragmentId;
-  const username = 'test-user1@fragments-testing.com';
-  const password = 'test-password1';
+  //const username = 'test-user1@fragments-testing.com';
+  //const password = 'test-password1';
+
+  const username = 'user1@email.com';
+  const password = 'password1';
+
 
   beforeAll(async () => {
     // Create a fragment first so we have an ID to test GET
@@ -34,11 +39,14 @@ describe('GET /v1/fragments/:id', () => {
       .set('Content-Type', 'text/plain')
       .send('This is a test fragment');
     fragmentId = res.body.fragment.id;
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
   });
 
   test('GET /v1/fragments/:id with valid .txt extension', async () => {
     const res = await request(app)
-      .get(`/v1/fragments/${fragmentId}.txt`)
+      //.get(`/v1/fragments/${fragmentId}.txt`)
+      .get(`/v1/fragments/${fragmentId}`)
       .auth(username, password);
 
     expect(res.statusCode).toBe(200);

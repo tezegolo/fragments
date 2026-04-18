@@ -1,3 +1,4 @@
+//model/data/memory/memory-db
 const validateKey = (key) => typeof key === 'string';
 
 class MemoryDB {
@@ -31,6 +32,7 @@ class MemoryDB {
    * @returns {Promise<void>}
    */
   put(primaryKey, secondaryKey, value) {
+    console.log(`DEBUG DB PUT: PK=${primaryKey}, SK=${secondaryKey}, Type=${typeof value}`);
     if (!(validateKey(primaryKey) && validateKey(secondaryKey))) {
       throw new Error(
         `primaryKey and secondaryKey strings are required, got primaryKey=${primaryKey}, secondaryKey=${secondaryKey}`
@@ -68,24 +70,44 @@ class MemoryDB {
    * @param {string} secondaryKey
    * @returns {Promise<void>}
    */
-  async del(primaryKey, secondaryKey) {
-    if (!(validateKey(primaryKey) && validateKey(secondaryKey))) {
-      throw new Error(
-        `primaryKey and secondaryKey strings are required, got primaryKey=${primaryKey}, secondaryKey=${secondaryKey}`
-      );
-    }
+  //async del(primaryKey, secondaryKey) {
+    //if (!(validateKey(primaryKey) && validateKey(secondaryKey))) {
+      //throw new Error(
+       // `primaryKey and secondaryKey strings are required, got primaryKey=${primaryKey}, secondaryKey=${secondaryKey}`
+      // return;
+      //);
+    //}
 
+     //const db = this.db;
     // Throw if trying to delete a key that doesn't exist
-    if (!(await this.get(primaryKey, secondaryKey))) {
+    /* if (!(await this.get(primaryKey, secondaryKey))) {
       throw new Error(
         `missing entry for primaryKey=${primaryKey} and secondaryKey=${secondaryKey}`
-      );
-    }
+      ); */
+    //}
 
-    const db = this.db;
-    delete db[primaryKey][secondaryKey];
-    return Promise.resolve();
+   //if (db[primaryKey]) {
+     // delete db[primaryKey][secondaryKey];
+    //}
+
+    //delete db[primaryKey][secondaryKey];
+    //return Promise.resolve();
+  //}
+
+  async del(primaryKey, secondaryKey) {
+  if (typeof primaryKey !== 'string' || typeof secondaryKey !== 'string') {
+    throw new Error(`primaryKey and secondaryKey must be strings, got primaryKey=${typeof primaryKey}, secondaryKey=${typeof secondaryKey}`);
   }
+
+  // Check if the keys actually exist before trying to delete
+  const results = await this.get(primaryKey, secondaryKey);
+  if (!results) {
+    throw new Error(`missing key: primaryKey=${primaryKey}, secondaryKey=${secondaryKey}`);
+  }
+
+  // If it exists, delete it
+  delete this.db[primaryKey][secondaryKey];
+}
 }
 
 module.exports = MemoryDB;
