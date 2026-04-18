@@ -16,7 +16,7 @@ router.get('/', (req, res) => {
   res.status(200).json(
     createSuccessResponse({
       // TODO: make sure these are changed for your name and repo
-      author: 'Ezegolo Tony',
+      author: 'Tony Ezegolo',
       githubUrl: 'https://github.com/tezegolo/fragments',
       version,
       // Include the hostname in the response
