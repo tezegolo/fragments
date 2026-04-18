@@ -43,7 +43,7 @@ COPY --from=build /app/tests/.htpasswd ./tests/.htpasswd
 
 # Optimization: Security - Create Ephemeral Containers (Building Best Practices)
 # Use the built-in 'node' user instead of 'root' to reduce attack surface
-USER node
+#USER node
 
 # Start the container
 CMD ["npm", "start"]
