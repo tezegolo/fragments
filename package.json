@@ -1,7 +1,7 @@
 {
   "name": "fragments",
   "private": "true",
-  "version": "0.7.5",
+  "version": "0.7.6",
   "description": "This is my ccp class repo related to the backend of my fragments service.",
   "scripts": {
     "test:watch": "jest -c jest.config.js --runInBand --watch --",
