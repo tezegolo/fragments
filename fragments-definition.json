@@ -113,6 +113,5 @@
     },
     "registeredAt": "2026-04-18T14:54:32.071Z",
     "registeredBy": "arn:aws:iam::280012168444:user/odl_user_2030533",
-    "enableFaultInjection": false,
     "tags": []
 }
