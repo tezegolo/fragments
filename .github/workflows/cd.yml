@@ -40,7 +40,7 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
           # Hard-code our region, which isn't a secret, and won't change
-          aws-region: us-east-2
+          aws-region: us-east-1
 
       # Login to our ECR repository using the configured credentials
       - name: Login to Amazon ECR
@@ -90,7 +90,7 @@ jobs:
             NODE_ENV=production
             PORT=80
             AUTH_STRATEGY=cognito
-            AWS_REGION=us-east-1
+            AWS_REGION=us-east-2
             AWS_COGNITO_POOL_ID=${{ secrets.AWS_COGNITO_POOL_ID }}
             AWS_COGNITO_CLIENT_ID=${{ secrets.AWS_COGNITO_CLIENT_ID }}
             AWS_S3_BUCKET_NAME=${{ secrets.AWS_S3_BUCKET_NAME }}
@@ -102,4 +102,5 @@ jobs:
           task-definition: ${{ steps.update-task-def.outputs.task-definition }}
           cluster: fragments-cluster
           service: fragments-service
+          region: us-east-2
           wait-for-service-stability: true
