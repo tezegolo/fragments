@@ -62,7 +62,7 @@ jobs:
   docker-hub:
     name: Build and Push to Docker Hub
     # Don't bother running this job unless the other three all pass
-    needs: [lint, dockerfile-lint, unit-tests]
+    needs: [lint, dockerfile-lint, unit-tests, integration-tests]
     runs-on: ubuntu-latest
     steps:
     # Set up buildx for optimal Docker Builds, see:
@@ -117,8 +117,3 @@ jobs:
         run: ./scripts/local-aws-setup.sh
       - name: Run Hurl Tests
         run: npm run test:integration
-
-  docker-hub:
-    name: Build and Push to Docker Hub
-    # Don't bother running this job unless the other four all pass
-    needs: [lint, dockerfile-lint, unit-tests, integration-tests]
