@@ -47,7 +47,7 @@
                 },
                 {
                     "name": "AWS_DYNAMODB_TABLE_NAME",
-                    "value": "tezegolo-fragments"
+                    "value": "REPLACE_WITH_COGNITO_CLIENT_ID"
                 }
             ],
             "environmentFiles": [],

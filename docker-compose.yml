@@ -16,7 +16,7 @@ services:
       - AWS_REGION=us-east-2
       - AWS_S3_ENDPOINT_URL=http://localstack:4566
       - AWS_S3_BUCKET_NAME=tezegolo-fragments
-      - AWS_DYNAMODB_TABLE_NAME=tezegolo-fragments
+      - AWS_DYNAMODB_TABLE_NAME=fragments
       - AWS_DYNAMODB_ENDPOINT_URL=http://dynamodb-local:8000
       
     ports:

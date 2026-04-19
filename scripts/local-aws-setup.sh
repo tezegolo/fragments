@@ -28,10 +28,10 @@ aws --endpoint-url=http://localhost:4566 s3api create-bucket --bucket tezegolo-f
 
 # Setup DynamoDB Table with dynamodb-local, see:
 # https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/getting-started-step-1.html
-echo "Creating DynamoDB-Local DynamoDB table: tezegolo-fragments"
+echo "Creating DynamoDB-Local DynamoDB table: fragments"
 aws --endpoint-url=http://localhost:8000 \
 dynamodb create-table \
-    --table-name tezegolo-fragments \
+    --table-name fragments \
     --attribute-definitions \
         AttributeName=ownerId,AttributeType=S \
         AttributeName=id,AttributeType=S \
@@ -43,4 +43,4 @@ dynamodb create-table \
 
 # Wait until the Fragments table exists in dynamodb-local, so we can use it, see:
 # https://awscli.amazonaws.com/v2/documentation/api/latest/reference/dynamodb/wait/table-exists.html
-aws --endpoint-url=http://localhost:8000 dynamodb wait table-exists --table-name tezegolo-fragments
+aws --endpoint-url=http://localhost:8000 dynamodb wait table-exists --table-name fragments
