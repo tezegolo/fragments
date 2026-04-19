@@ -100,9 +100,13 @@ class MemoryDB {
   }
 
   // Check if the keys actually exist before trying to delete
-  const results = await this.get(primaryKey, secondaryKey);
+  /*const results = await this.get(primaryKey, secondaryKey);
   if (!results) {
     throw new Error(`missing key: primaryKey=${primaryKey}, secondaryKey=${secondaryKey}`);
+  }*/
+
+  if (this.db[primaryKey] && this.db[primaryKey][secondaryKey]) {
+    delete this.db[primaryKey][secondaryKey];
   }
 
   // If it exists, delete it
