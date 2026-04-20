@@ -54,8 +54,17 @@ router.post('/fragments', rawBody(), async (req, res) => {
       size: req.body.length,
     });
 
+    console.log("DEBUG: entering handler", req.method, req.url);
+    console.log("BODY:", req.body);
+    console.log("TYPE:", typeof req.body);
     //await fragment.save();
-    await fragment.setData(req.body);
+    try {
+      await fragment.setData(req.body);
+        } catch (err) {
+           console.error("ERROR:", err);
+          throw err;
+        }
+
 
     const baseUrl = process.env.API_URL || `${req.protocol}://${req.headers.host}`;
     const location = new URL(`/v1/fragments/${fragment.id}`, baseUrl).toString();
@@ -103,6 +112,12 @@ router.get('/fragments/:id', async (req, res) => {
         '.txt': 'text/plain',
         '.md': 'text/markdown',
         '.json': 'application/json',
+        '.png': 'image/png',     
+        '.jpg': 'image/jpeg',    
+        '.jpeg': 'image/jpeg',  
+        '.webp': 'image/webp',   
+        '.avif': 'image/avif', 
+        '.gif': 'image/gif',
       };
 
       const targetType = extensionMap[ext.toLowerCase()];
@@ -129,24 +144,33 @@ router.get('/fragments/:id', async (req, res) => {
   }
 });
 
-// DELETE /fragments/:id
-// router.delete('/fragments/:id', async (req, res) => {
-//   const ownerId = getOwnerId(req.user);
-  
-//   // Clean the ID (remove .txt, .html, etc.) so it matches your DB keys
-//   const { name: id } = path.parse(req.params.id);
+// PUT /fragments/:id
+router.put('/fragments/:id', rawBody(), async (req, res) => {
+  const ownerId = getOwnerId(req.user);
+  const { name: id } = path.parse(req.params.id);
+  console.log(`Updating fragment ${req.params.id} for owner ${ownerId}`);
 
-//   try {
-//     // 1. We call your Fragment model, which calls your data layer logic
-//     await Fragment.delete(ownerId, id);
+
+  try {
+    // 1. Fetch the existing fragment
+    const fragment = await Fragment.byId(ownerId, id);
+
+    // 2. Check if the incoming Content-Type matches the existing type
+    // Note: The spec usually says you cannot change the Type during a PUT
+    const { type } = contentType.parse(req);
+    if (type !== fragment.type) {
+      return res.status(400).json(createErrorResponse(400, 'Content-Type cannot be changed'));
+    }
+
+    // 3. Update the data and metadata
+    await fragment.setData(req.body); // This should update .size and .updated internally
     
-//     // 2. Return 200 as expected by the lab-9-s3.hurl test
-//     return res.status(200).json(createSuccessResponse());
-//   } catch (err) {
-//     logger.warn({ err, ownerId, id }, 'Delete failed');
-//     return res.status(404).json(createErrorResponse(404, 'fragment not found'));
-//   }
-// });
+    return res.status(200).json(createSuccessResponse({ fragment }));
+  } catch (err) {
+    logger.warn({ err, ownerId, id }, 'Update failed');
+    return res.status(404).json(createErrorResponse(404, 'fragment not found'));
+  }
+});
 
 router.delete('/fragments/:id', async (req, res) => {
   const ownerId = getOwnerId(req.user);

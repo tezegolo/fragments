@@ -1,9 +1,8 @@
 //src/model/fragment.js
-
 const { randomUUID } = require('crypto');
 const contentType = require('content-type');
 const md = require('markdown-it')();
-
+const sharp = require('sharp');
 
 const {
   readFragment,
@@ -19,12 +18,34 @@ const SUPPORTED_TYPES = new Set([
   'text/markdown',
   'text/html',
   'application/json',
+  'image/png',    
+  'image/jpeg',   
+  'image/webp',   
+  'image/avif',   
+  'image/gif',
 ]);
 
 class Fragment {
 
   async convertTo(extension) {
     const data = await this.getData();
+    const type = this.mimeType;
+
+  // 1. Handle Image Conversions
+  if (type.startsWith('image/')) {
+    const image = sharp(data);
+    switch (extension) {
+      case '.webp': return image.webp().toBuffer();
+      case '.png':  return image.png().toBuffer();
+      case '.jpg':
+      case '.jpeg': return image.jpeg().toBuffer();
+      case '.gif':  return image.gif().toBuffer();
+      case '.avif': return image.avif().toBuffer();
+      default:
+        // If the extension is the original type, return data as is
+        return data;
+    }
+  }
     const text = data.toString('utf-8');
 
     if (extension === '.html' && this.mimeType === 'text/markdown') {
@@ -43,15 +64,6 @@ class Fragment {
     if (!type) throw new Error('type is required');
 
     const parsed = contentType.parse(type);
-
-/*     if (!Fragment.isSupportedType(parsed.type)) {
-      throw new Error('invalid type');
-    }
-    try {
-      contentType.parse(type);
-    } catch {
-      throw new Error('invalid type');
-    } */
 
     if (!Fragment.isSupportedType(parsed.type)) {
       throw new Error('invalid type');
@@ -163,6 +175,10 @@ class Fragment {
 
     if (type === 'text/html') {
       return ['text/html', 'text/plain'];
+    }
+
+    if (type.startsWith('image/')) {
+    return ['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/gif'];
     }
 
     return ['text/plain'];
