@@ -47,7 +47,7 @@
                 },
                 {
                     "name": "AWS_DYNAMODB_TABLE_NAME",
-                    "value": "REPLACE_WITH_COGNITO_CLIENT_ID"
+                    "value": "fragments"
                 }
             ],
             "environmentFiles": [],
