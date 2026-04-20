@@ -30,7 +30,7 @@ describe('POST /v1/fragments integration', () => {
     const res = await request(app)
       .post('/v1/fragments')
       .set('Authorization', authHeader)
-      .set('Content-Type', 'image/gif') 
+      .set('Content-Type', 'video/mp4') 
       .send('fake-binary-data');
 
     expect(res.statusCode).toBe(415);
